@@ -1,1 +1,118 @@
-!DOCTYPE html>.
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Kris — Fase 1: A Longa Jornada</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#05050f;--fg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:monospace;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none}
+canvas{width:100%;max-width:720px;image-rendering:pixelated;touch-action:none;background:#000}
+#pad{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:720px;padding:10px 14px;box-sizing:border-box;touch-action:none}
+.d{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:4px}
+.d b,#a{background:#1c2a7a;border:2px solid #fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.d b:active,#a:active{background:#3b5bdb}
+#a{width:84px;height:84px;border-radius:50%;font-size:26px}
+</style></head><body>
+<canvas id="c" width="320" height="180"></canvas>
+<div id="pad"><div class="d">
+<i></i><b data-k="arrowup">▲</b><i></i><b data-k="arrowleft">◀</b><b data-k="arrowdown">▼</b><b data-k="arrowright">▶</b></div>
+<b id="a">Z</b></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+const R=(o,a,b,w,h)=>{g.fillStyle=o;g.fillRect(a,b,w,h)};
+const S=(px,py,s,f)=>{g.save();g.translate(px,py);g.scale(s,s);f();g.restore()};
+let T=0,K={},st='intro',pi=0,tp=0,tip=["Use ◀▲▼▶ (ou WASD) para andar.","Encoste nos bandidos para lutar. Z = continuar."];
+const kris=(w=0)=>{R('#000',1,-1,10,20);R('#2b2b6b',2,0,8,5);R('#8fb8e8',3,4,6,4);R('#000',4,5,1,1);R('#000',7,5,1,1);R('#3b5bdb',2,8,8,6);R('#e33',3,8,6,1);R('#1c2a7a',1,8,1,6);R('#1a1a40',3,14,2,4+w);R('#1a1a40',7,14,2,4-w)};
+const bandit=(w=0,col='#4a1f5e')=>{R('#000',1,-1,10,20);R(col,2,0,8,6);R('#111',3,3,6,3);R('#f33',4,4,1,1);R('#f33',7,4,1,1);R('#2a1a33',2,7,8,7);R('#bbb',10,8,1,5);R('#5a3',2,11,8,1);R('#111',3,14,2,4+w);R('#111',7,14,2,4-w)};
+const wife=()=>{R('#000',1,-1,10,20);R('#6b3a1e',2,0,8,5);R('#f2c9a0',3,4,6,4);R('#000',4,5,1,1);R('#000',7,5,1,1);R('#e86aa8',2,8,8,7);R('#e86aa8',1,12,10,3);R('#f2c9a0',4,15,1,3);R('#f2c9a0',7,15,1,3)};
+const heart=(a,b)=>{R('#f22',a-3,b-3,3,2);R('#f22',a+1,b-3,3,2);R('#f22',a-3,b-1,7,2);R('#f22',a-2,b+1,5,1);R('#f22',a-1,b+2,3,1)};
+const fl=(a,b,n)=>{for(let i=0;i<n;i++){const h=6+(Math.sin(T*10+i*2)+1)*5;R(i%2?'#ff7a1a':'#ffd23a',a+i*6,b-h,5,h+2)}};
+const house=(a,b,wall,fire)=>{R('#000',a-1,b-1,42,32);R(wall,a,b,40,30);R('#5a2a1a',a-4,b-8,48,8);R('#3a1a0a',a+4,b-14,32,6);R('#2a1a0a',a+16,b+14,8,16);R(fire?'#ff7a1a':'#ffd86b',a+5,b+8,7,7);if(fire)fl(a+2,b-6,6)};
+const bg=(sky,gr)=>{R(sky,0,0,320,110);R(gr,0,110,320,70)};
+const stall=(a,b)=>{for(let i=0;i<6;i++)R(i%2?'#fff':'#d33',a+i*6,b,6,8);R('#6a4a2a',a,b+8,36,16);R('#e83',a+4,b+10,6,5);R('#7c3',a+14,b+10,6,5);R('#fd3',a+24,b+10,6,5)};
+const panels=[
+{t:["Em uma vila bem longe da cidade, os moradores","viviam dias comuns: feiras e mercadinhos."],d:()=>{bg('#8fd3ff','#6bb04a');R('#ffe36b',270,14,20,20);house(20,80,'#e9d3a8');house(250,78,'#d9b88f');stall(100,84);stall(170,88)}},
+{t:["Naquele dia, Kris, um homem corajoso e orgulhoso,","saiu com sua esposa para mais uma feira comum."],d:()=>{bg('#8fd3ff','#6bb04a');stall(10,60);stall(250,60);S(100,50,6,()=>kris());S(170,50,6,()=>wife())}},
+{t:["Então um bando de criminosos sanguinários invadiu","a vila: destruíram tudo, tocaram fogo nas casas."],d:()=>{bg('#5a1010','#2a1010');house(20,80,'#4a3a3a',1);house(120,78,'#4a3a3a',1);house(250,80,'#4a3a3a',1);S(80,100,3,()=>bandit());S(200,104,3,()=>bandit());R('rgba(255,120,0,.15)',0,0,320,130)}},
+{t:["Roubaram tudo e sequestraram a esposa de Kris...","KRIS: “NÃOOO!!”"],d:()=>{bg('#3a0a18','#1a0810');S(20,60,6,()=>kris(1));S(190,50,6,()=>bandit(0,'#8a1020'));S(150,20,4,()=>wife());fl(0,120,50)}},
+{t:["Em busca de vingança, Kris jurou segui-los em silêncio","e derrotar todos no caminho. Ele a salvaria."],d:()=>{R('#0a0a1e',0,0,320,130);fl(0,130,53);S(110,10,7,()=>kris());R('#6cf',138,52,6,3);R('#6cf',152,52,6,3)}}
+];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const trees=[...Array(70)].map(()=>({x:rnd()*2400,y:rnd()<.5?8+rnd()*30:168+rnd()*8}));
+const W=2400,p={x:40,y:110,hp:20},MAXHP=20;
+const E=[{x:520,y:110},{x:950,y:90},{x:1350,y:130},{x:1750,y:100},{x:2230,y:105,boss:1}];
+let bt=null,inv=0,cur=null;
+function startBattle(e){cur=e;st='battle';bt={T:0,max:e.boss?14:7,sp:0,sp2:0,b:[],hx:160,hy:104};inv=0}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(k==='z'||k==='enter'||k===' ')act();if(k.startsWith('arrow'))e.preventDefault()});
+addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>K[k]=0))});
+document.getElementById('a').addEventListener('pointerdown',e=>{e.preventDefault();act()});
+c.addEventListener('pointerdown',act);
+const endT=["Kris derrota o líder e abre a jaula. Sua amada está salva!","FIM DA FASE 1 — a jornada continua... (Z = reiniciar)"];
+const cur_txt=()=>st==='intro'?panels[pi].t:st==='end'?endT:st==='over'?["Kris caiu... mas não desiste.","Pressione Z para tentar de novo."]:tip;
+function act(){
+ if(st==='intro'){const L=panels[pi].t.join('').length;if(tp<L){tp=L;return}pi++;tp=0;if(pi>=panels.length){st='walk'}}
+ else if(st==='walk'&&tip){tip=null}
+ else if(st==='over'){p.hp=MAXHP;p.x=Math.max(0,cur.x-60);st='walk'}
+ else if(st==='end'){location.reload()}
+}
+function box(lines){R('#fff',4,130,312,48);R('#000',6,132,308,44);g.font='bold 9px monospace';g.fillStyle='#fff';g.textBaseline='top';let n=Math.floor(tp),y=140;for(const l of lines){g.fillText(l.slice(0,Math.max(0,n)),12,y);n-=l.length;y+=13}}
+function walk(dt){
+ if(tip)return;
+ let dx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),dy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);
+ if(dx&&dy){dx*=.7;dy*=.7}
+ p.x=Math.max(0,Math.min(W-12,p.x+dx*75*dt));p.y=Math.max(72,Math.min(158,p.y+dy*75*dt));
+ for(const e of E){if(e.dead)continue;e.ey=e.y+Math.sin(T*2+e.x)*14;if(Math.abs(p.x-e.x)<14&&Math.abs(p.y-e.ey)<16){startBattle(e);return}}
+}
+function drawWalk(){
+ const cx=Math.max(0,Math.min(W-320,p.x-160));
+ R('#171736',0,0,320,180);R('#232350',0,64,320,102);
+ for(let i=0;i<40;i++)R('#2e2e66',((i*97)%2400)-cx,70+(i*53)%90,6,2);
+ trees.forEach(t=>{const a=t.x-cx;if(a<-30||a>330)return;R('#000',a-1,t.y+7,12,26);R('#3a2a1a',a+2,t.y+16,6,16);R('#1f4a5a',a-6,t.y-8,22,26);R('#2a6a78',a-2,t.y-4,8,8)});
+ house(30-cx,40,'#3a2a3a',1);house(90-cx,36,'#3a2a3a',1);
+ if(cx<200)fl(60-cx,150,3);
+ const cg=2330-cx;R('#000',cg-1,79,26,52);for(let i=0;i<5;i++)R('#aaa',cg+i*5,80,2,50);R('#aaa',cg,80,24,2);S(cg+6,100,1,()=>wife());
+ E.forEach(e=>{if(e.dead)return;const w=Math.floor(T*6)%2;S(e.x-cx,e.ey||e.y,e.boss?1.6:1,()=>bandit(w,e.boss?'#8a1020':'#4a1f5e'))});
+ S(p.x-cx,p.y,1,()=>kris((K.arrowleft||K.arrowright||K.arrowup||K.arrowdown||K.a||K.d||K.w||K.s)?Math.floor(T*8)%2:0));
+ R('#000',4,4,70,10);R('#400',6,6,66,6);R('#fd3',6,6,66*p.hp/MAXHP,6);
+ g.font='bold 8px monospace';g.fillStyle='#fff';g.textBaseline='top';g.fillText('FASE 1  HP '+p.hp,80,5);
+ R('#000',220,6,94,6);R('#6cf',221,7,92*p.x/W,4);
+ if(tip){tp=999;box(tip)}
+}
+function battle(dt){
+ const b=bt,bx=100,by=70,bw=120,bh=68;b.T+=dt;inv=Math.max(0,inv-dt);
+ let dx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),dy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);
+ b.hx=Math.max(bx+5,Math.min(bx+bw-5,b.hx+dx*85*dt));b.hy=Math.max(by+5,Math.min(by+bh-5,b.hy+dy*85*dt));
+ b.sp-=dt;if(b.sp<=0){b.sp=cur.boss?.3:.45;const s=Math.floor(Math.random()*4),r=Math.random();let x,y;
+  if(s==0){x=bx+r*bw;y=by}else if(s==1){x=bx+r*bw;y=by+bh}else if(s==2){x=bx;y=by+r*bh}else{x=bx+bw;y=by+r*bh}
+  const a=Math.atan2(b.hy-y,b.hx-x)+(Math.random()-.5)*.5,v=cur.boss?65:50;b.b.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v})}
+ if(cur.boss){b.sp2-=dt;if(b.sp2<=0){b.sp2=1.6;const gap=Math.floor(Math.random()*6);for(let i=0;i<7;i++)if(i!=gap)b.b.push({x:bx+8+i*17,y:by,vx:0,vy:75})}}
+ b.b.forEach(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt;if(!inv&&Math.abs(o.x-b.hx)<4&&Math.abs(o.y-b.hy)<4){p.hp-=cur.boss?4:3;inv=1;o.dead=1}});
+ b.b=b.b.filter(o=>!o.dead&&o.x>bx-8&&o.x<bx+bw+8&&o.y>by-8&&o.y<by+bh+8);
+ if(p.hp<=0){p.hp=0;st='over';tp=999}
+ else if(b.T>=b.max){cur.dead=1;p.hp=Math.min(MAXHP,p.hp+6);if(cur.boss){st='end';tp=0}else st='walk'}
+}
+function drawBattle(){
+ const b=bt,bx=100,by=70,bw=120,bh=68;R('#000',0,0,320,180);
+ S(cur.boss?124:142,cur.boss?2:8,cur.boss?3.2:3,()=>bandit(Math.floor(T*6)%2,cur.boss?'#8a1020':'#4a1f5e'));
+ R('#fff',bx-2,by-2,bw+4,bh+4);R('#000',bx,by,bw,bh);
+ g.save();g.beginPath();g.rect(bx,by,bw,bh);g.clip();
+ b.b.forEach(o=>{R('#fff',o.x-2,o.y-2,5,5);R('#f8c',o.x-1,o.y-1,3,3)});g.restore();
+ if(!inv||Math.floor(T*20)%2)heart(b.hx,b.hy);
+ R('#222',bx,by+bh+8,bw,5);R('#6cf',bx,by+bh+8,bw*b.T/b.max,5);
+ g.font='bold 9px monospace';g.fillStyle='#fff';g.textBaseline='top';
+ g.fillText(cur.boss?'* O líder dos bandidos ri de você!':'* Um bandido bloqueia o caminho!',10,160);
+ g.fillText('HP '+p.hp+'/'+MAXHP,10,4);R('#400',60,5,60,7);R('#fd3',60,5,60*p.hp/MAXHP,7);
+}
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
+ if(st==='intro'){panels[pi]&&(tp+=dt*35);R('#000',0,0,320,180);panels[pi].d();box(panels[pi].t)}
+ else if(st==='walk'){walk(dt);if(st==='walk')drawWalk();else drawBattle()}
+ else if(st==='battle'){battle(dt);if(st==='battle')drawBattle();else if(st==='over'){drawWalk();tp=999;box(cur_txt())}else if(st==='end')drawEnd()}
+ else if(st==='over'){drawWalk();box(cur_txt())}
+ else if(st==='end')drawEnd();
+ requestAnimationFrame(loop)}
+function drawEnd(){R('#ffd9a0',0,0,320,110);R('#6bb04a',0,110,320,70);R('#ffe36b',270,14,20,20);
+ S(100,50,6,()=>kris());S(170,50,6,()=>wife());for(let i=0;i<5;i++)heart(120+i*20+Math.sin(T*3+i)*4,38-((T*20+i*9)%30));
+ tp+=1.6;box(endT)}
+requestAnimationFrame(loop);
+</script></body></html>
