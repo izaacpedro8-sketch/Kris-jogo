@@ -16,19 +16,64 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;background
 #bat{right:2%;bottom:4%;display:flex;flex-direction:column;gap:calc(var(--w)*.015)}
 #bat b{width:calc(var(--w)*.2);height:calc(var(--w)*.075);background:#1c2a7a;border:2px solid #fff;border-radius:8px;color:#fff;font-weight:bold;font-size:calc(var(--w)*.026);display:flex;align-items:center;justify-content:center;touch-action:none;opacity:.9}
 #bat b:active{background:#3b5bdb}
+#mute{position:absolute;left:2%;top:13%;width:34px;height:34px;border-radius:50%;background:#1c2a7a;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.6;touch-action:none}
 </style></head><body>
 <div id="game">
 <canvas id="c" width="320" height="180"></canvas>
+<b id="mute">🔊</b>
 <div id="dpad" class="pad"><i></i><b data-k="arrowup">▲</b><i></i><b data-k="arrowleft">◀</b><b data-k="arrowdown">▼</b><b data-k="arrowright">▶</b></div>
 <div id="bat" class="pad"><b id="atk">ATACAR</b><b id="def">DEFENDER</b></div>
 </div>
 <script>
 const c=document.getElementById('c'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
-const dpad=document.getElementById('dpad'),bat=document.getElementById('bat'),atk=document.getElementById('atk'),def=document.getElementById('def');
+const dpad=document.getElementById('dpad'),bat=document.getElementById('bat'),atk=document.getElementById('atk'),def=document.getElementById('def'),mute=document.getElementById('mute');
 let pv=false,rg=0;
 const R=(o,a,b,w,h)=>{g.fillStyle=o;g.fillRect(a,b,w,h)};
 const S=(px,py,s,f)=>{g.save();g.translate(px,py);g.scale(s,s);f();g.restore()};
 const D=(px,py,s,fl,f)=>{g.save();if(fl){g.translate(px+12*s,py);g.scale(-s,s)}else{g.translate(px,py);g.scale(s,s)}f();g.restore()};
+// ===== ÁUDIO =====
+let AC=null,mg=null,sg=null,NB=null,fgn=null,muted=false,mus=null,mi=0,mnext=0,lastTp=0;
+const mhz=m=>440*Math.pow(2,(m-69)/12);
+function ainit(){try{
+ if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=muted?0:.14;mg.connect(AC.destination);sg=AC.createGain();sg.gain.value=muted?0:.5;sg.connect(AC.destination);
+  NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const fs=AC.createBufferSource(),ff=AC.createBiquadFilter();fs.buffer=NB;fs.loop=true;ff.type='lowpass';ff.frequency.value=700;fgn=AC.createGain();fgn.gain.value=0;fs.connect(ff);ff.connect(fgn);fgn.connect(AC.destination);fs.start()}
+ if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
+const tn=(f,t,d,ty,v,dst,f2)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a);a.connect(dst);o.start(t);o.stop(t+d+.03)};
+const nz=(t,d,v,fq)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain();s.buffer=NB;f.type='lowpass';f.frequency.value=fq;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(a);a.connect(sg);s.start(t);s.stop(t+d+.03)};
+function sfx(n){if(!AC||muted)return;const t=AC.currentTime;try{
+ if(n==='blip')tn(520+Math.random()*80,t,.05,'square',.1,sg);
+ else if(n==='tap')tn(880,t,.06,'square',.15,sg);
+ else if(n==='punch'){nz(t,.09,.9,1400);tn(160,t,.12,'sine',.8,sg,45)}
+ else if(n==='whoosh')nz(t,.14,.25,3500);
+ else if(n==='hurt'){nz(t,.1,.7,1000);tn(200,t,.25,'sawtooth',.45,sg,60)}
+ else if(n==='block'){tn(1000,t,.07,'square',.22,sg,600);tn(1500,t+.04,.06,'square',.16,sg);nz(t,.04,.3,6000)}
+ else if(n==='alert'){tn(700,t,.07,'square',.16,sg);tn(990,t+.07,.09,'square',.16,sg)}
+ else if(n==='warn')tn(780,t,.06,'square',.09,sg);
+ else if(n==='die'){tn(420,t,.5,'sawtooth',.3,sg,50);nz(t,.2,.4,800)}
+ else if(n==='heal'){tn(660,t,.08,'triangle',.25,sg);tn(990,t+.08,.12,'triangle',.25,sg)}
+ else if(n==='guard')tn(300,t,.08,'triangle',.22,sg,500);
+ else if(n==='over')[392,330,262,196].forEach((f,i)=>tn(f,t+i*.25,.3,'triangle',.4,sg));
+ else if(n==='win')[523,659,784,1047].forEach((f,i)=>tn(f,t+i*.14,.25,'square',.22,sg));
+}catch(e){}}
+const rt=(roots,pat)=>roots.flatMap(r=>pat.map(x=>x?r:0));
+const TR={
+ intro:{bpm:76,w:'triangle',mv:.3,bw:'sine',mel:[69,0,72,0,76,0,72,0, 74,0,71,0,67,0,71,0, 69,0,72,0,76,0,81,0, 79,0,76,0,72,0,0,0],bass:rt([45,43,41,43],[1,0,0,0,1,0,0,0])},
+ walk:{bpm:108,w:'square',mv:.12,bw:'triangle',mel:[57,0,0,60,0,0,64,0, 62,0,0,59,0,0,57,0, 57,0,0,60,0,0,64,0, 65,0,64,0,62,0,0,0],bass:rt([33,31,33,29],[1,0,1,0,1,0,1,0])},
+ fight:{bpm:150,w:'square',mv:.1,bw:'sawtooth',mel:[57,60,64,60,57,60,64,69, 55,59,62,59,55,59,62,67, 53,57,60,57,53,57,60,65, 52,56,59,56,52,56,59,64],bass:rt([33,31,29,28],[1,0,1,0,1,0,1,0])},
+ end:{bpm:100,w:'triangle',mv:.3,bw:'sine',mel:[72,0,76,0,79,0,76,0, 77,0,81,0,84,0,81,0, 79,0,76,0,72,0,76,0, 74,0,0,0,72,0,0,0],bass:rt([48,53,48,43],[1,0,0,0,1,0,0,0])}
+};
+function mtick(){if(!AC||!mus||muted||AC.state!=='running')return;const X=TR[mus],sd=30/X.bpm;if(mnext<AC.currentTime)mnext=AC.currentTime+.05;
+ while(mnext<AC.currentTime+.3){const i=mi%32,m=X.mel[i],b=X.bass[i];
+  if(m)tn(mhz(m),mnext,sd*1.8,X.w,X.mv,mg);
+  if(b)tn(mhz(b),mnext,sd*2.2,X.bw,.3,mg);
+  mnext+=sd;mi++}}
+setInterval(mtick,100);
+function setMus(n){if(n!==mus){mus=n;mi=0;if(AC)mnext=AC.currentTime+.05}}
+addEventListener('pointerdown',ainit,true);addEventListener('keydown',ainit,true);
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(!muted)AC.resume()});
+mute.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ainit();muted=!muted;if(AC){mg.gain.value=muted?0:.14;sg.gain.value=muted?0:.5}mute.textContent=muted?'🔇':'🔊'});
+// ===== JOGO =====
 let T=0,K={},st='intro',pi=0,tp=0,tip=null,tipT=0,msg='',msgT=0;
 const arms=(m,col,skin)=>{
  if(m===2){R('#000',0,1,4,10);R('#000',8,1,4,10);R(col,1,4,2,6);R(col,9,4,2,6);R(skin,1,2,2,2);R(skin,9,2,2,2);return}
@@ -63,7 +108,8 @@ function attack(){
  let best=null,bd=1e9;
  for(const e of E){if(e.dead||e.dying)continue;const dx=Math.abs(cen(e)-(p.x+6)),dy=Math.abs(feet(e)-(p.y+18));if(dx<30&&dy<16&&dx<bd){bd=dx;best=e}}
  pcd=1;pp=.25;
- if(best){p.f=cen(best)<p.x+6?-1:1;best.hit=.25;best.hp-=10;addFx('-10',cen(best)-6,best.y-8,'#fd3');if(best.hp<=0)best.dying=.6}
+ if(best){sfx('punch');p.f=cen(best)<p.x+6?-1:1;best.hit=.25;best.hp-=10;addFx('-10',cen(best)-6,best.y-8,'#fd3');if(best.hp<=0){best.dying=.6;sfx('die')}}
+ else sfx('whoosh');
 }
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(k==='z'||k==='enter'||k===' ')act();if(k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
@@ -73,15 +119,15 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
  b.addEventListener('pointerenter',e=>{if(e.buttons)K[k]=1});
  ['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>K[k]=0))});
 atk.addEventListener('pointerdown',e=>{e.preventDefault();attack()});
-def.addEventListener('pointerdown',e=>{e.preventDefault();try{def.releasePointerCapture(e.pointerId)}catch(_){}hb=true;gt=.6;tip=null});
+def.addEventListener('pointerdown',e=>{e.preventDefault();try{def.releasePointerCapture(e.pointerId)}catch(_){}if(!hb&&!G())sfx('guard');hb=true;gt=.6;tip=null});
 ['pointerup','pointerleave','pointercancel'].forEach(v=>def.addEventListener(v,()=>{hb=false}));
 c.addEventListener('pointerdown',()=>{if(st==='walk')tip=null;else act()});
 const endT=["Kris derrotou todos os bandidos. Ela está salva!","FIM DA FASE 1 — a jornada continua... (toque)"];
 const cur_txt=()=>st==='intro'?panels[pi].t:st==='end'?endT:st==='over'?["Kris caiu... mas não desiste.","Toque na tela para tentar de novo."]:tip;
 function act(){
- if(st==='intro'){const L=panels[pi].t.join('').length;if(tp<L){tp=L;return}pi++;tp=0;if(pi>=panels.length){st='walk';tip=["Bandidos te seguem de perto! Use ATACAR e DEFENDER","(canto direito). Derrote todos os 5 p/ vencer."];tipT=5}}
+ if(st==='intro'){const L=panels[pi].t.join('').length;sfx('tap');if(tp<L){tp=L;return}pi++;tp=0;if(pi>=panels.length){st='walk';tip=["Bandidos te seguem de perto! Use ATACAR e DEFENDER","(canto direito). Derrote todos os 5 p/ vencer."];tipT=5}}
  else if(st==='walk')attack();
- else if(st==='over'){p.hp=MAXHP;p.x=Math.max(0,p.x-150);gt=0;pcd=0;hb=false;E.forEach(e=>{if(!e.dead){e.aggro=0;e.wind=0;e.ecd=1;e.ep=0;e.x=e.ox;e.y=e.oy}});st='walk'}
+ else if(st==='over'){sfx('tap');p.hp=MAXHP;p.x=Math.max(0,p.x-150);gt=0;pcd=0;hb=false;E.forEach(e=>{if(!e.dead){e.aggro=0;e.wind=0;e.ecd=1;e.ep=0;e.x=e.ox;e.y=e.oy}});st='walk'}
  else if(st==='end')location.reload();
 }
 function box(lines){R('#fff',4,130,312,48);R('#000',6,132,308,44);g.font='bold 9px monospace';g.fillStyle='#fff';g.textBaseline='top';let n=Math.floor(tp),y=140;for(const l of lines){g.fillText(l.slice(0,Math.max(0,n)),12,y);n-=l.length;y+=13}
@@ -89,7 +135,6 @@ function box(lines){R('#fff',4,130,312,48);R('#000',6,132,308,44);g.font='bold 9
 function walk(dt){
  if(tip&&tipT>0){tipT-=dt;if(tipT<=0)tip=null}
  if(msgT>0)msgT-=dt;
- for(const k of['pcd','pp','gt','ph'])0;
  pcd=Math.max(0,pcd-dt);pp=Math.max(0,pp-dt);gt=Math.max(0,gt-dt);ph=Math.max(0,ph-dt);
  fx.forEach(f=>{f.l-=dt;f.y-=18*dt});fx=fx.filter(f=>f.l>0);
  let dx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),dy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);
@@ -99,17 +144,18 @@ function walk(dt){
  for(const e of E){
   if(e.dead)continue;
   e.ep=Math.max(0,e.ep-dt);e.hit=Math.max(0,e.hit-dt);
-  if(e.dying){e.dying-=dt;if(e.dying<=0){e.dead=1;killed++;if(killed>=E.length){st='end';tp=0;return}if(e.boss){msg='Ainda restam bandidos! Derrote todos.';msgT=4}}continue}
+  if(e.dying){e.dying-=dt;if(e.dying<=0){e.dead=1;killed++;if(killed>=E.length){st='end';tp=0;sfx('win');return}if(e.boss){msg='Ainda restam bandidos! Derrote todos.';msgT=4}}continue}
   const dcx=cen(e)-(p.x+6),dyf=feet(e)-(p.y+18),ax=Math.abs(dcx),ay=Math.abs(dyf);
-  if(!e.aggro){e.y=e.oy+Math.sin(T*2+e.x)*10;if(ax<110&&ay<90)e.aggro=1;continue}
+  if(!e.aggro){e.y=e.oy+Math.sin(T*2+e.x)*10;if(ax<110&&ay<90){e.aggro=1;sfx('alert')}continue}
   if(e.wind>0){e.wind-=dt;if(e.wind<=0){
-    if(ax<28&&ay<16){const gd=G(),d=(e.boss?20:10)/(gd?2:1);p.hp-=d;ph=.25;addFx('-'+d+(gd?' defesa':''),p.x-8,p.y-8,gd?'#6cf':'#f55')}
+    if(ax<28&&ay<16){const gd=G(),d=(e.boss?20:10)/(gd?2:1);p.hp-=d;ph=.25;sfx(gd?'block':'hurt');addFx('-'+d+(gd?' defesa':''),p.x-8,p.y-8,gd?'#6cf':'#f55')}
+    else sfx('whoosh');
     e.ep=.25;e.ecd=1}}
   else{e.ecd-=dt;
-   if(ax<24&&ay<12){if(e.ecd<=0)e.wind=.35}
+   if(ax<24&&ay<12){if(e.ecd<=0){e.wind=.35;sfx('warn')}}
    else{const sp=e.boss?42:34;if(ax>18)e.x-=Math.sign(dcx)*sp*dt;if(ay>5)e.y=Math.max(62,Math.min(150,e.y-Math.sign(dyf)*sp*dt))}}
  }
- if(p.hp<=0){p.hp=0;st='over';tp=999}
+ if(p.hp<=0){p.hp=0;st='over';tp=999;sfx('over')}
 }
 function drawWalk(){
  const cx=Math.max(0,Math.min(W-320,p.x-160));
@@ -141,11 +187,17 @@ function drawEnd(){R('#ffd9a0',0,0,320,110);R('#6bb04a',0,110,320,70);R('#ffe36b
  tp+=1.6;box(endT)}
 let last=performance.now();
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
+ setMus(st==='intro'?'intro':st==='walk'?(E.some(e=>e.aggro&&!e.dead&&!e.dying)?'fight':'walk'):st==='end'?'end':null);
+ let fv=0;
+ if(st==='intro'&&(pi===2||pi===3))fv=pi===3?.5:.4;
+ else if(st==='walk'||st==='over')fv=Math.max(0,1-Math.abs(p.x+6-70)/320)*.45;
+ if(fv<.02)fv=0;
+ if(AC&&fgn){fgn.gain.setTargetAtTime(muted?0:fv,AC.currentTime,.2);if(!muted&&fv>0&&Math.random()<dt*10)nz(AC.currentTime,.02+Math.random()*.04,fv*1.2*(.5+Math.random()),2000+Math.random()*3000)}
  const v=st==='walk';
  if(v!==pv){pv=v;dpad.style.visibility=bat.style.visibility=v?'visible':'hidden';if(!v){K={};hb=false}}
  if(v)atk.style.opacity=(pcd>0||G())?.4:.9;
- if(st==='intro'){panels[pi]&&(tp+=dt*35);R('#000',0,0,320,180);panels[pi].d();box(panels[pi].t)}
- else if(st==='walk'){walk(dt);rg+=dt;if(rg>=3){rg-=3;if(p.hp>0)p.hp=Math.min(MAXHP,p.hp+5)}
+ if(st==='intro'){panels[pi]&&(tp+=dt*35);const q=Math.floor(tp);if(q>lastTp&&q%2===0)sfx('blip');lastTp=q;R('#000',0,0,320,180);panels[pi].d();box(panels[pi].t)}
+ else if(st==='walk'){walk(dt);rg+=dt;if(rg>=3){rg-=3;if(p.hp>0&&p.hp<MAXHP){p.hp=Math.min(MAXHP,p.hp+5);sfx('heal')}}
   if(st==='end')drawEnd();else{drawWalk();if(st==='over'){tp=999;box(cur_txt())}}}
  else if(st==='over'){drawWalk();tp=999;box(cur_txt())}
  else if(st==='end')drawEnd();
