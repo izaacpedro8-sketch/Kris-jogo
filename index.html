@@ -53,6 +53,7 @@ function sfx(n){if(!AC||muted)return;const t=AC.currentTime;try{
  else if(n==='die'){tn(420,t,.5,'sawtooth',.3,sg,50);nz(t,.2,.4,800)}
  else if(n==='heal'){tn(660,t,.08,'triangle',.25,sg);tn(990,t+.08,.12,'triangle',.25,sg)}
  else if(n==='guard')tn(300,t,.08,'triangle',.22,sg,500);
+ else if(n==='boom'){nz(t,1,1.4,500);nz(t,.35,1,2500);tn(110,t,.8,'sine',1,sg,28);tn(70,t+.05,.9,'sawtooth',.4,sg,25)}
  else if(n==='over')[392,330,262,196].forEach((f,i)=>tn(f,t+i*.25,.3,'triangle',.4,sg));
  else if(n==='win')[523,659,784,1047].forEach((f,i)=>tn(f,t+i*.14,.25,'square',.22,sg));
 }catch(e){}}
@@ -98,7 +99,7 @@ const panels=[
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const trees=[...Array(70)].map(()=>({x:rnd()*2400,y:rnd()<.5?8+rnd()*30:168+rnd()*8}));
 const W=2400,MAXHP=100,p={x:40,y:110,hp:MAXHP,f:1};
-const E=[{x:520,y:110},{x:950,y:90},{x:1350,y:130},{x:1750,y:100},{x:2230,y:105,boss:1}].map(e=>({...e,ox:e.x,oy:e.y,hp:e.boss?70:30,aggro:0,ecd:1,wind:0,ep:0,hit:0,dying:0,dead:0}));
+const E=[{x:520,y:110},{x:950,y:90},{x:1350,y:130},{x:1750,y:100},{x:2230,y:105,boss:1}].map(e=>({...e,ox:e.x,oy:e.y,hp:e.boss?100:30,mhp:e.boss?100:30,aggro:0,ecd:1,wind:0,ep:0,hit:0,dying:0,dead:0}));
 let killed=0,hb=false,gt=0,pcd=0,pp=0,ph=0,fx=[];
 const G=()=>hb||K.x||gt>0;
 const addFx=(t,x,y,col)=>fx.push({t,x,y,c:col,l:.9});
@@ -125,7 +126,7 @@ c.addEventListener('pointerdown',()=>{if(st==='walk')tip=null;else act()});
 const endT=["Kris derrotou todos os bandidos. Ela está salva!","FIM DA FASE 1 — a jornada continua... (toque)"];
 const cur_txt=()=>st==='intro'?panels[pi].t:st==='end'?endT:st==='over'?["Kris caiu... mas não desiste.","Toque na tela para tentar de novo."]:tip;
 function act(){
- if(st==='intro'){const L=panels[pi].t.join('').length;sfx('tap');if(tp<L){tp=L;return}pi++;tp=0;if(pi>=panels.length){st='walk';tip=["Bandidos te seguem de perto! Use ATACAR e DEFENDER","(canto direito). Derrote todos os 5 p/ vencer."];tipT=5}}
+ if(st==='intro'){const L=panels[pi].t.join('').length;if(tp<L){sfx('tap');tp=L;return}pi++;tp=0;if(pi===3)sfx('boom');else sfx('tap');if(pi>=panels.length){st='walk';tip=["Bandidos te seguem de perto! Use ATACAR e DEFENDER","(canto direito). Derrote todos os 5 p/ vencer."];tipT=5}}
  else if(st==='walk')attack();
  else if(st==='over'){sfx('tap');p.hp=MAXHP;p.x=Math.max(0,p.x-150);gt=0;pcd=0;hb=false;E.forEach(e=>{if(!e.dead){e.aggro=0;e.wind=0;e.ecd=1;e.ep=0;e.x=e.ox;e.y=e.oy}});st='walk'}
  else if(st==='end')location.reload();
@@ -179,7 +180,13 @@ function drawWalk(){
  R('#000',220,6,94,6);R('#6cf',221,7,92*p.x/W,4);
  R('#000',220,14,94,6);R('#4c4',221,15,92*killed/E.length,4);
  for(let i=1;i<E.length;i++)R('#000',221+92*i/E.length,15,1,4);
- if(msgT>0&&st==='walk'){R('#000',40,24,240,13);g.font='bold 8px monospace';g.fillStyle='#fd3';g.fillText(msg,48,27)}
+ const B=E[E.length-1];
+ if(!B.dead&&(B.aggro||B.hp<B.mhp)){
+  const bw=Math.max(0,B.hp)/B.mhp,nm='Líder dos Bandidos',tx=Math.max(0,Math.ceil(B.hp))+'/'+B.mhp+' HP';
+  g.font='bold 8px monospace';g.fillStyle='#000';g.fillText(nm,160-g.measureText(nm).width/2+1,20);g.fillStyle='#fff';g.fillText(nm,160-g.measureText(nm).width/2,19);
+  R('#000',79,29,162,15);R('#500',81,31,158,11);R('#e22',81,31,158*bw,11);
+  g.fillStyle='#000';g.fillText(tx,160-g.measureText(tx).width/2+1,33);g.fillStyle='#fff';g.fillText(tx,160-g.measureText(tx).width/2,32)}
+ if(msgT>0&&st==='walk'){R('#000',40,50,240,13);g.font='bold 8px monospace';g.fillStyle='#fd3';g.fillText(msg,48,53)}
  if(tip){tp=999;box(tip)}
 }
 function drawEnd(){R('#ffd9a0',0,0,320,110);R('#6bb04a',0,110,320,70);R('#ffe36b',270,14,20,20);
@@ -201,6 +208,6 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
   if(st==='end')drawEnd();else{drawWalk();if(st==='over'){tp=999;box(cur_txt())}}}
  else if(st==='over'){drawWalk();tp=999;box(cur_txt())}
  else if(st==='end')drawEnd();
- requestAnimationFrame(loop)}
+ requestAnimationFrame(loop)} o 
 requestAnimationFrame(loop);
 </script></body></html>
