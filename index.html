@@ -219,4 +219,12 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
  if(AC&&fgn){fgn.gain.setTargetAtTime(muted?0:fv,AC.currentTime,.2);if(!muted&&fv>0&&Math.random()<dt*10)nz(AC.currentTime,.02+Math.random()*.04,fv*1.2*(.5+Math.random()),2000+Math.random()*3000)}
  const v=st==='walk';
  if(v!==pv){pv=v;dpad.style.visibility=bat.style.visibility=v?'visible':'hidden';if(!v){K={};hb=false}}
- if(v)atk
+ if(v)atk.style.opacity=(pcd>0||G())?.4:.9;
+ if(st==='intro'){panels[pi]&&(tp+=dt*35);const q=Math.floor(tp);if(q>lastTp&&q%2===0)sfx('blip');lastTp=q;R('#000',0,0,320,180);panels[pi].d();box(panels[pi].t)}
+ else if(st==='walk'){walk(dt);rg+=dt;if(rg>=3){rg-=3;if(p.hp>0&&p.hp<MAXHP){p.hp=Math.min(MAXHP,p.hp+5);sfx('heal')}}
+  if(st==='end')drawEnd();else{drawWalk();if(st==='over'){tp=999;box(cur_txt())}}}
+ else if(st==='over'){drawWalk();tp=999;box(cur_txt())}
+ else if(st==='end')drawEnd();
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
