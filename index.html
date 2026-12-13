@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
+<html lang="pt-BR" translate="no"><head><meta charset="utf-8">
+<meta name="google" content="notranslate">
 <title>Kris — Fase 1: A Longa Jornada</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
@@ -24,6 +25,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;background
 <div id="dpad" class="pad"><i></i><b data-k="arrowup">▲</b><i></i><b data-k="arrowleft">◀</b><b data-k="arrowdown">▼</b><b data-k="arrowright">▶</b></div>
 <div id="bat" class="pad"><b id="atk">ATACAR</b><b id="def">DEFENDER</b></div>
 </div>
+<script>
+window.addEventListener('error',function(e){var d=document.createElement('pre');d.style.cssText='position:fixed;left:0;top:0;right:0;z-index:99;background:#a00;color:#fff;font:13px monospace;margin:0;padding:8px;white-space:pre-wrap';d.textContent='ERRO: '+e.message+' (linha '+e.lineno+')';document.body.appendChild(d)});
+</script>
 <script>
 const c=document.getElementById('c'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
 const dpad=document.getElementById('dpad'),bat=document.getElementById('bat'),atk=document.getElementById('atk'),def=document.getElementById('def'),mute=document.getElementById('mute');
@@ -208,6 +212,6 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
   if(st==='end')drawEnd();else{drawWalk();if(st==='over'){tp=999;box(cur_txt())}}}
  else if(st==='over'){drawWalk();tp=999;box(cur_txt())}
  else if(st==='end')drawEnd();
- requestAnimationFrame(loop)} o 
+ requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script></body></html>
