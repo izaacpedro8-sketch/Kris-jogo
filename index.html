@@ -58,6 +58,8 @@ function sfx(n){if(!AC||muted)return;const t=AC.currentTime;try{
  else if(n==='heal'){tn(660,t,.08,'triangle',.25,sg);tn(990,t+.08,.12,'triangle',.25,sg)}
  else if(n==='guard')tn(300,t,.08,'triangle',.22,sg,500);
  else if(n==='boom'){nz(t,1,1.4,500);nz(t,.35,1,2500);tn(110,t,.8,'sine',1,sg,28);tn(70,t+.05,.9,'sawtooth',.4,sg,25)}
+ else if(n==='dash'){nz(t,.5,.7,2200);tn(90,t,.5,'sawtooth',.4,sg,260)}
+ else if(n==='bighit'){nz(t,.3,1.1,900);tn(130,t,.35,'sawtooth',.8,sg,35);tn(70,t,.4,'sine',1,sg,30)}
  else if(n==='over')[392,330,262,196].forEach((f,i)=>tn(f,t+i*.25,.3,'triangle',.4,sg));
  else if(n==='win')[523,659,784,1047].forEach((f,i)=>tn(f,t+i*.14,.25,'square',.22,sg));
 }catch(e){}}
@@ -87,7 +89,7 @@ const arms=(m,col,skin)=>{
  R('#000',-1,8,4,7);R(col,0,9,2,5);R(skin,0,13,2,1);R('#000',9,8,4,7);R(col,10,9,2,5);R(skin,10,13,2,1)};
 const kris=(w=0,m=0)=>{R('#000',1,-1,10,20);R('#2b2b6b',2,0,8,5);R('#8fb8e8',3,4,6,4);R('#000',4,5,1,1);R('#000',7,5,1,1);R('#3b5bdb',2,8,8,6);R('#e33',3,8,6,1);R('#1c2a7a',1,8,1,6);R('#1a1a40',3,14,2,4+w);R('#1a1a40',7,14,2,4-w);arms(m,'#3b5bdb','#8fb8e8')};
 const bandit=(w=0,col='#4a1f5e',m=0)=>{R('#000',1,-1,10,20);R(col,2,0,8,6);R('#111',3,3,6,3);R('#f33',4,4,1,1);R('#f33',7,4,1,1);R('#2a1a33',2,7,8,7);R('#5a3',2,11,8,1);R('#111',3,14,2,4+w);R('#111',7,14,2,4-w);arms(m,col==='#8a1020'?'#5a1020':'#2a1a33','#8a6a5a')};
-const wife=()=>{R('#000',1,-1,10,20);R('#6b3a1e',2,0,8,5);R('#f2c9a0',3,4,6,4);R('#000',4,5,1,1);R('#000',7,5,1,1);R('#e86aa8',2,8,8,7);R('#e86aa8',1,12,10,3);R('#f2c9a0',4,15,1,3);R('#f2c9a0',7,15,1,3)};
+const wife=(m=0)=>{R('#000',1,-1,10,20);R('#6b3a1e',2,0,8,5);R('#f2c9a0',3,4,6,4);R('#000',4,5,1,1);R('#000',7,5,1,1);R('#e86aa8',2,8,8,7);R('#e86aa8',1,12,10,3);R('#f2c9a0',4,15,1,3);R('#f2c9a0',7,15,1,3);arms(m,'#e86aa8','#f2c9a0')};
 const fl=(a,b,n)=>{for(let i=0;i<n;i++){const h=6+(Math.sin(T*10+i*2)+1)*5;R(i%2?'#ff7a1a':'#ffd23a',a+i*6,b-h,5,h+2)}};
 const heart=(a,b)=>{R('#f22',a-3,b-3,3,2);R('#f22',a+1,b-3,3,2);R('#f22',a-3,b-1,7,2);R('#f22',a-2,b+1,5,1);R('#f22',a-1,b+2,3,1)};
 const house=(a,b,wall,fire)=>{R('#000',a-1,b-1,42,32);R(wall,a,b,40,30);R('#5a2a1a',a-4,b-8,48,8);R('#3a1a0a',a+4,b-14,32,6);R('#2a1a0a',a+16,b+14,8,16);R(fire?'#ff7a1a':'#ffd86b',a+5,b+8,7,7);if(fire)fl(a+2,b-6,6)};
@@ -95,15 +97,15 @@ const bg=(sky,gr)=>{R(sky,0,0,320,110);R(gr,0,110,320,70)};
 const stall=(a,b)=>{for(let i=0;i<6;i++)R(i%2?'#fff':'#d33',a+i*6,b,6,8);R('#6a4a2a',a,b+8,36,16);R('#e83',a+4,b+10,6,5);R('#7c3',a+14,b+10,6,5);R('#fd3',a+24,b+10,6,5)};
 const panels=[
 {t:["Em uma vila bem longe da cidade, os moradores","viviam dias comuns: feiras e mercadinhos."],d:()=>{bg('#8fd3ff','#6bb04a');R('#ffe36b',270,14,20,20);house(20,80,'#e9d3a8');house(250,78,'#d9b88f');stall(100,84);stall(170,88)}},
-{t:["Naquele dia, Kris, um homem corajoso e orgulhoso,","saiu com sua esposa para mais uma feira comum."],d:()=>{bg('#8fd3ff','#6bb04a');stall(10,60);stall(250,60);S(100,50,6,()=>kris());S(170,50,6,()=>wife())}},
+{t:["Naquele dia, Kris, um homem corajoso e orgulhoso,","saiu com sua esposa, Eleonora, para a feira."],d:()=>{bg('#8fd3ff','#6bb04a');stall(10,60);stall(250,60);S(100,50,6,()=>kris());S(170,50,6,()=>wife());g.font='bold 9px monospace';g.fillStyle='#fff';g.textBaseline='top';g.fillText('Eleonora',172,36)}},
 {t:["Então um bando de criminosos sanguinários invadiu","a vila: destruíram tudo, tocaram fogo nas casas."],d:()=>{bg('#5a1010','#2a1010');house(20,80,'#4a3a3a',1);house(120,78,'#4a3a3a',1);house(250,80,'#4a3a3a',1);S(80,100,3,()=>bandit());S(200,104,3,()=>bandit());R('rgba(255,120,0,.15)',0,0,320,130)}},
-{t:["Roubaram tudo e sequestraram a esposa de Kris...","KRIS: “NÃOOO!!”"],d:()=>{bg('#3a0a18','#1a0810');S(20,60,6,()=>kris(1));S(190,50,6,()=>bandit(0,'#8a1020'));S(150,20,4,()=>wife());fl(0,120,50)}},
-{t:["Em busca de vingança, Kris jurou segui-los em silêncio","e derrotar todos no caminho. Ele a salvaria."],d:()=>{R('#0a0a1e',0,0,320,130);fl(0,130,53);S(110,10,7,()=>kris());R('#6cf',138,52,6,3);R('#6cf',152,52,6,3)}}
+{t:["Roubaram tudo e sequestraram Eleonora,","a esposa de Kris...","KRIS: “NÃOOO!!”"],d:()=>{bg('#3a0a18','#1a0810');S(20,60,6,()=>kris(1));S(190,50,6,()=>bandit(0,'#8a1020'));S(150,20,4,()=>wife(2));fl(0,120,50)}},
+{t:["Em busca de vingança, Kris jurou segui-los em silêncio","e derrotar todos no caminho. Ele salvaria Eleonora."],d:()=>{R('#0a0a1e',0,0,320,130);fl(0,130,53);S(110,10,7,()=>kris());R('#6cf',138,52,6,3);R('#6cf',152,52,6,3)}}
 ];
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const trees=[...Array(70)].map(()=>({x:rnd()*2400,y:rnd()<.5?8+rnd()*30:168+rnd()*8}));
 const W=2400,MAXHP=100,p={x:40,y:110,hp:MAXHP,f:1};
-const E=[{x:520,y:110},{x:950,y:90},{x:1350,y:130},{x:1750,y:100},{x:2230,y:105,boss:1}].map(e=>({...e,ox:e.x,oy:e.y,hp:e.boss?100:30,mhp:e.boss?100:30,aggro:0,ecd:1,wind:0,ep:0,hit:0,dying:0,dead:0}));
+const E=[{x:520,y:110},{x:950,y:90},{x:1350,y:130},{x:1750,y:100},{x:2230,y:105,boss:1}].map(e=>({...e,ox:e.x,oy:e.y,hp:e.boss?100:30,mhp:e.boss?100:30,aggro:0,ecd:1,wind:0,ep:0,hit:0,dying:0,dead:0,ch:0,cht:0,cd:1,chcd:4,chhit:0,x0:0,chy:0}));
 let killed=0,hb=false,gt=0,pcd=0,pp=0,ph=0,fx=[];
 const G=()=>hb||K.x||gt>0;
 const addFx=(t,x,y,col)=>fx.push({t,x,y,c:col,l:.9});
@@ -127,12 +129,12 @@ atk.addEventListener('pointerdown',e=>{e.preventDefault();attack()});
 def.addEventListener('pointerdown',e=>{e.preventDefault();try{def.releasePointerCapture(e.pointerId)}catch(_){}if(!hb&&!G())sfx('guard');hb=true;gt=.6;tip=null});
 ['pointerup','pointerleave','pointercancel'].forEach(v=>def.addEventListener(v,()=>{hb=false}));
 c.addEventListener('pointerdown',()=>{if(st==='walk')tip=null;else act()});
-const endT=["Kris derrotou todos os bandidos. Ela está salva!","FIM DA FASE 1 — a jornada continua... (toque)"];
+const endT=["Kris derrotou todos os bandidos. Eleonora está salva!","FIM DA FASE 1 — a jornada continua... (toque)"];
 const cur_txt=()=>st==='intro'?panels[pi].t:st==='end'?endT:st==='over'?["Kris caiu... mas não desiste.","Toque na tela para tentar de novo."]:tip;
 function act(){
  if(st==='intro'){const L=panels[pi].t.join('').length;if(tp<L){sfx('tap');tp=L;return}pi++;tp=0;if(pi===3)sfx('boom');else sfx('tap');if(pi>=panels.length){st='walk';tip=["Bandidos te seguem de perto! Use ATACAR e DEFENDER","(canto direito). Derrote todos os 5 p/ vencer."];tipT=5}}
  else if(st==='walk')attack();
- else if(st==='over'){sfx('tap');p.hp=MAXHP;p.x=Math.max(0,p.x-150);gt=0;pcd=0;hb=false;E.forEach(e=>{if(!e.dead){e.aggro=0;e.wind=0;e.ecd=1;e.ep=0;e.x=e.ox;e.y=e.oy}});st='walk'}
+ else if(st==='over'){sfx('tap');p.hp=MAXHP;p.x=Math.max(0,p.x-150);gt=0;pcd=0;hb=false;E.forEach(e=>{if(!e.dead){e.aggro=0;e.wind=0;e.ecd=1;e.ep=0;e.x=e.ox;e.y=e.oy;e.ch=0;e.chcd=4}});st='walk'}
  else if(st==='end')location.reload();
 }
 function box(lines){R('#fff',4,130,312,48);R('#000',6,132,308,44);g.font='bold 9px monospace';g.fillStyle='#fff';g.textBaseline='top';let n=Math.floor(tp),y=140;for(const l of lines){g.fillText(l.slice(0,Math.max(0,n)),12,y);n-=l.length;y+=13}
@@ -152,6 +154,14 @@ function walk(dt){
   if(e.dying){e.dying-=dt;if(e.dying<=0){e.dead=1;killed++;if(killed>=E.length){st='end';tp=0;sfx('win');return}if(e.boss){msg='Ainda restam bandidos! Derrote todos.';msgT=4}}continue}
   const dcx=cen(e)-(p.x+6),dyf=feet(e)-(p.y+18),ax=Math.abs(dcx),ay=Math.abs(dyf);
   if(!e.aggro){e.y=e.oy+Math.sin(T*2+e.x)*10;if(ax<110&&ay<90){e.aggro=1;sfx('alert')}continue}
+  if(e.boss){
+   if(e.ch===1){e.cht-=dt;if(e.cht<=0){e.ch=2;e.cht=.5;e.chhit=0;sfx('dash')}continue}
+   if(e.ch===2){e.cht-=dt;e.x=Math.max(0,Math.min(W-20,e.x+e.cd*300*dt));
+    if(!e.chhit&&Math.abs(cen(e)-(p.x+6))<14&&Math.abs((p.y+18)-e.chy)<14){e.chhit=1;const gd=G(),d=30/(gd?2:1);p.hp-=d;ph=.4;sfx(gd?'block':'bighit');addFx('-'+d+(gd?' defesa':''),p.x-8,p.y-8,gd?'#6cf':'#f55')}
+    if(e.cht<=0){e.ch=0;e.ecd=1.2;e.chcd=5+Math.random()*2}
+    continue}
+   if(e.wind<=0){e.chcd-=dt;if(e.chcd<=0&&ax>55&&ax<190&&ay<45){e.ch=1;e.cht=1.1;e.cd=dcx>0?-1:1;e.chy=feet(e);e.x0=cen(e);e.chcd=99;sfx('alert');continue}}
+  }
   if(e.wind>0){e.wind-=dt;if(e.wind<=0){
     if(ax<28&&ay<16){const gd=G(),d=(e.boss?20:10)/(gd?2:1);p.hp-=d;ph=.25;sfx(gd?'block':'hurt');addFx('-'+d+(gd?' defesa':''),p.x-8,p.y-8,gd?'#6cf':'#f55')}
     else sfx('whoosh');
@@ -163,18 +173,21 @@ function walk(dt){
  if(p.hp<=0){p.hp=0;st='over';tp=999;sfx('over')}
 }
 function drawWalk(){
- const cx=Math.max(0,Math.min(W-320,p.x-160));
+ const cx=Math.max(0,Math.min(W-320,p.x-160)),B=E[E.length-1];
  R('#171736',0,0,320,180);R('#232350',0,64,320,102);
  for(let i=0;i<40;i++)R('#2e2e66',((i*97)%2400)-cx,70+(i*53)%90,6,2);
  trees.forEach(t=>{const a=t.x-cx;if(a<-30||a>330)return;R('#000',a-1,t.y+7,12,26);R('#3a2a1a',a+2,t.y+16,6,16);R('#1f4a5a',a-6,t.y-8,22,26);R('#2a6a78',a-2,t.y-4,8,8)});
  house(30-cx,40,'#3a2a3a',1);house(90-cx,36,'#3a2a3a',1);
  if(cx<200)fl(60-cx,150,3);
- const cg=2330-cx;R('#000',cg-1,79,26,52);for(let i=0;i<5;i++)R('#aaa',cg+i*5,80,2,50);R('#aaa',cg,80,24,2);S(cg+6,100,1,()=>wife());
+ const cg=2330-cx;R('#000',cg-1,79,26,52);for(let i=0;i<5;i++)R('#aaa',cg+i*5,80,2,50);R('#aaa',cg,80,24,2);S(cg+6,100,1,()=>wife(2));
+ g.font='bold 7px monospace';g.textBaseline='top';g.fillStyle='#fff';g.fillText('Eleonora',cg-6,68);
+ if(!B.dead&&B.ch===1){const a=.25+.2*Math.sin(T*22),x1=Math.min(B.x0,B.x0+B.cd*150);g.fillStyle='rgba(255,30,30,'+a+')';g.fillRect(x1-cx,B.chy-10,150,20);g.strokeStyle='#f33';g.lineWidth=1;g.strokeRect(x1-cx+.5,B.chy-9.5,149,19)}
  const L=[];
  E.forEach(e=>{if(e.dead)return;L.push([feet(e),()=>{
   if(e.dying&&Math.floor(T*20)%2)return;if(e.hit>0&&Math.floor(T*30)%2)return;
-  const s=sc(e);D(e.x-cx,e.y,s,cen(e)>p.x+6,()=>bandit(Math.floor(T*6)%2,e.boss?'#8a1020':'#4a1f5e',e.ep>0?1:e.wind>0?3:0));
-  if(e.wind>0){g.font='bold 12px monospace';g.fillStyle='#f33';g.textBaseline='top';g.fillText('!',e.x-cx+5*s,e.y-13)}}])});
+  const s=sc(e),sh=e.ch===1?(Math.random()*2-1):0,fl2=e.ch?e.cd<0:cen(e)>p.x+6,m=e.ch===2?1:e.ch===1?3:e.ep>0?1:e.wind>0?3:0;
+  D(e.x-cx+sh,e.y,s,fl2,()=>bandit(Math.floor(T*6)%2,e.boss?'#8a1020':'#4a1f5e',m));
+  if(e.wind>0||e.ch===1){g.font='bold 12px monospace';g.fillStyle='#f33';g.textBaseline='top';g.fillText('!',e.x-cx+5*s,e.y-13)}}])});
  const mv=K.arrowleft||K.arrowright||K.arrowup||K.arrowdown||K.a||K.d||K.w||K.s;
  L.push([p.y+18,()=>{if(ph>0&&Math.floor(T*30)%2)return;D(p.x-cx,p.y,1,p.f<0,()=>kris(mv?Math.floor(T*8)%2:0,pp>0?1:G()?2:0))}]);
  L.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
@@ -184,7 +197,6 @@ function drawWalk(){
  R('#000',220,6,94,6);R('#6cf',221,7,92*p.x/W,4);
  R('#000',220,14,94,6);R('#4c4',221,15,92*killed/E.length,4);
  for(let i=1;i<E.length;i++)R('#000',221+92*i/E.length,15,1,4);
- const B=E[E.length-1];
  if(!B.dead&&(B.aggro||B.hp<B.mhp)){
   const bw=Math.max(0,B.hp)/B.mhp,nm='Líder dos Bandidos',tx=Math.max(0,Math.ceil(B.hp))+'/'+B.mhp+' HP';
   g.font='bold 8px monospace';g.fillStyle='#000';g.fillText(nm,160-g.measureText(nm).width/2+1,20);g.fillStyle='#fff';g.fillText(nm,160-g.measureText(nm).width/2,19);
@@ -195,6 +207,7 @@ function drawWalk(){
 }
 function drawEnd(){R('#ffd9a0',0,0,320,110);R('#6bb04a',0,110,320,70);R('#ffe36b',270,14,20,20);
  S(100,50,6,()=>kris());S(170,50,6,()=>wife());for(let i=0;i<5;i++)heart(120+i*20+Math.sin(T*3+i)*4,38-((T*20+i*9)%30));
+ g.font='bold 9px monospace';g.textBaseline='top';g.fillStyle='#fff';g.fillText('Eleonora',172,36);
  tp+=1.6;box(endT)}
 let last=performance.now();
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
@@ -206,12 +219,4 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
  if(AC&&fgn){fgn.gain.setTargetAtTime(muted?0:fv,AC.currentTime,.2);if(!muted&&fv>0&&Math.random()<dt*10)nz(AC.currentTime,.02+Math.random()*.04,fv*1.2*(.5+Math.random()),2000+Math.random()*3000)}
  const v=st==='walk';
  if(v!==pv){pv=v;dpad.style.visibility=bat.style.visibility=v?'visible':'hidden';if(!v){K={};hb=false}}
- if(v)atk.style.opacity=(pcd>0||G())?.4:.9;
- if(st==='intro'){panels[pi]&&(tp+=dt*35);const q=Math.floor(tp);if(q>lastTp&&q%2===0)sfx('blip');lastTp=q;R('#000',0,0,320,180);panels[pi].d();box(panels[pi].t)}
- else if(st==='walk'){walk(dt);rg+=dt;if(rg>=3){rg-=3;if(p.hp>0&&p.hp<MAXHP){p.hp=Math.min(MAXHP,p.hp+5);sfx('heal')}}
-  if(st==='end')drawEnd();else{drawWalk();if(st==='over'){tp=999;box(cur_txt())}}}
- else if(st==='over'){drawWalk();tp=999;box(cur_txt())}
- else if(st==='end')drawEnd();
- requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
-</script></body></html>
+ if(v)atk
