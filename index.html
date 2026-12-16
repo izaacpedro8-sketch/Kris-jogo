@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" translate="no"><head><meta charset="utf-8">
 <meta name="google" content="notranslate">
-<title>Kris — Fase 1: A Longa Jornada</title>
+<title>Uma longa jornada em busca da amada</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
 :root{--bg:#000;--fg:#fff;--w:min(100vw,calc(100vh*16/9));color-scheme:dark}
@@ -132,6 +132,9 @@ function drawTitle(){
   L.push([153,()=>D(kp.x,134,1,kp.d<0,()=>kris(w))]);
   L.push([153,()=>D(kp.x+22,134,1,kp.d<0,()=>wife(0,w))])}
  L.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
+ g.font='bold 15px monospace';g.textBaseline='top';g.textAlign='center';g.lineWidth=3;g.lineJoin='round';g.strokeStyle='#000';
+ [['Uma longa jornada',10],['em busca da amada',28]].forEach(a=>{g.strokeText(a[0],160,a[1]);g.fillStyle='#ffe36b';g.fillText(a[0],160,a[1])});
+ g.textAlign='left';g.lineWidth=1;
 }
 function startStory(){st='intro';pi=0;tp=0;lastTp=0;K={};sfx('tap')}
 startBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ainit();startStory()});
