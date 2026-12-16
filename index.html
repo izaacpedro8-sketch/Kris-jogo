@@ -97,7 +97,7 @@ const wife=(m=0,w=0)=>{R('#000',1,-1,10,20);R('#6b3a1e',2,0,8,5);R('#f2c9a0',3,4
 const vill=(w,o)=>{R('#000',1,-1,10,20);
  if(o.h){R(o.h,2,0,8,5);if(o.k==='f'){R(o.h,2,5,1,5);R(o.h,9,5,1,5)}}else R(o.s,3,1,6,3);
  R(o.s,3,4,6,4);R('#000',4,5,1,1);R('#000',7,5,1,1);
- R('#7a4a22',2,8,8,5);R('#5a3414',3,13,6,3);R(o.s,3,16,2,2+w);R(o.s,7,16,2,2-w);arms(0,'#7a4a22',o.s)};
+ R(o.c,2,8,8,5);R(o.p,3,13,6,3);R(o.s,3,16,2,2+w);R(o.s,7,16,2,2-w);arms(0,o.c,o.s)};
 const fl=(a,b,n)=>{for(let i=0;i<n;i++){const h=6+(Math.sin(T*10+i*2)+1)*5;R(i%2?'#ff7a1a':'#ffd23a',a+i*6,b-h,5,h+2)}};
 const heart=(a,b)=>{R('#f22',a-3,b-3,3,2);R('#f22',a+1,b-3,3,2);R('#f22',a-3,b-1,7,2);R('#f22',a-2,b+1,5,1);R('#f22',a-1,b+2,3,1)};
 const house=(a,b,wall,fire)=>{R('#000',a-1,b-1,42,32);R(wall,a,b,40,30);R('#5a2a1a',a-4,b-8,48,8);R('#3a1a0a',a+4,b-14,32,6);R('#2a1a0a',a+16,b+14,8,16);R(fire?'#ff7a1a':'#ffd86b',a+5,b+8,7,7);if(fire)fl(a+2,b-6,6)};
@@ -105,14 +105,14 @@ const bg=(sky,gr)=>{R(sky,0,0,320,110);R(gr,0,110,320,70)};
 const stall=(a,b)=>{for(let i=0;i<6;i++)R(i%2?'#fff':'#d33',a+i*6,b,6,8);R('#6a4a2a',a,b+8,36,16);R('#e83',a+4,b+10,6,5);R('#7c3',a+14,b+10,6,5);R('#fd3',a+24,b+10,6,5)};
 // ===== TELA INICIAL =====
 const V=[
-{x:30,y:116,d:1,sp:13,k:'m',h:'#2a1a0a',s:'#f2c9a0'},
-{x:120,y:146,d:-1,sp:11,k:'f',h:'#6b3a1e',s:'#d9a066'},
-{x:200,y:122,d:1,sp:9,k:'m',h:null,s:'#e0b080'},
-{x:280,y:140,d:-1,sp:15,k:'m',h:null,s:'#b8804a'},
-{x:70,y:152,d:1,sp:12,k:'f',h:'#111',s:'#f2c9a0'},
-{x:310,y:118,d:-1,sp:10,k:'f',h:'#c8a040',s:'#e0b080'},
-{x:60,y:128,d:1,sp:58,k:'c',h:'#6b3a1e',s:'#f2c9a0'},
-{x:250,y:150,d:-1,sp:64,k:'c',h:null,s:'#d9a066'}];
+{x:30,y:116,d:1,sp:13,k:'m',h:'#2a1a0a',s:'#f2c9a0',c:'#3a8a4a',p:'#2a4a8a'},
+{x:120,y:146,d:-1,sp:11,k:'f',h:'#6b3a1e',s:'#d9a066',c:'#c04a4a',p:'#8a3a6a'},
+{x:200,y:122,d:1,sp:9,k:'m',h:null,s:'#e0b080',c:'#e0b030',p:'#5a3a2a'},
+{x:280,y:140,d:-1,sp:15,k:'m',h:null,s:'#b8804a',c:'#4aa0c0',p:'#2a2a5a'},
+{x:70,y:152,d:1,sp:12,k:'f',h:'#111',s:'#f2c9a0',c:'#9a5ac0',p:'#f0e0c0'},
+{x:310,y:118,d:-1,sp:10,k:'f',h:'#c8a040',s:'#e0b080',c:'#e87a3a',p:'#3a5a3a'},
+{x:60,y:128,d:1,sp:58,k:'c',h:'#6b3a1e',s:'#f2c9a0',c:'#4ac04a',p:'#2a5aaa'},
+{x:250,y:150,d:-1,sp:64,k:'c',h:null,s:'#d9a066',c:'#e8d83a',p:'#c04a4a'}];
 const kp={x:-60,d:1,t:4};
 function updTitle(dt){
  V.forEach(v=>{v.x+=v.d*v.sp*dt;if(v.d>0&&v.x>340)v.x=-20;if(v.d<0&&v.x<-20)v.x=340});
@@ -268,4 +268,4 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
  else if(st==='end')drawEnd();
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-</script></body></
+</script></body></html>
