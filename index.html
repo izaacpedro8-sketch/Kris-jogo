@@ -18,6 +18,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;background
 #bat b{width:calc(var(--w)*.2);height:calc(var(--w)*.075);background:#1c2a7a;border:2px solid #fff;border-radius:8px;color:#fff;font-weight:bold;font-size:calc(var(--w)*.026);display:flex;align-items:center;justify-content:center;touch-action:none;opacity:.9}
 #bat b:active{background:#3b5bdb}
 #mute{position:absolute;left:2%;top:13%;width:34px;height:34px;border-radius:50%;background:#1c2a7a;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.6;touch-action:none}
+#back{position:absolute;left:2%;top:13%;width:34px;height:34px;border-radius:8px;background:#1c2a7a;border:2px solid #fff;color:#fff;font-weight:bold;font-size:22px;display:flex;align-items:center;justify-content:center;opacity:.9;touch-action:none;visibility:hidden}
+#back:active{background:#3b5bdb}
 #start{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:calc(var(--w)*.3);height:calc(var(--w)*.09);background:#1c2a7a;border:2px solid #fff;border-radius:8px;color:#fff;font-weight:bold;font-size:calc(var(--w)*.036);display:flex;align-items:center;justify-content:center;touch-action:none;visibility:hidden}
 #start:active{background:#3b5bdb}
 #play{position:absolute;right:3%;bottom:5%;width:calc(var(--w)*.2);height:calc(var(--w)*.075);background:#1c2a7a;border:2px solid #fff;border-radius:8px;color:#fff;font-weight:bold;font-size:calc(var(--w)*.03);display:flex;align-items:center;justify-content:center;touch-action:none;visibility:hidden}
@@ -26,6 +28,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;background
 <div id="game">
 <canvas id="c" width="320" height="180"></canvas>
 <b id="mute">🔊</b>
+<b id="back">←</b>
 <b id="start">HISTÓRIA</b>
 <b id="play">JOGAR</b>
 <div id="dpad" class="pad"><i></i><b data-k="arrowup">▲</b><i></i><b data-k="arrowleft">◀</b><b data-k="arrowdown">▼</b><b data-k="arrowright">▶</b></div>
@@ -36,8 +39,10 @@ window.addEventListener('error',function(e){var d=document.createElement('pre');
 </script>
 <script>
 const c=document.getElementById('c'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
-const dpad=document.getElementById('dpad'),bat=document.getElementById('bat'),atk=document.getElementById('atk'),def=document.getElementById('def'),mute=document.getElementById('mute'),startBtn=document.getElementById('start'),playBtn=document.getElementById('play');
-let pv=false,pt=false,pvl=false,rg=0,done=false,descL=null;
+const dpad=document.getElementById('dpad'),bat=document.getElementById('bat'),atk=document.getElementById('atk'),def=document.getElementById('def'),mute=document.getElementById('mute'),startBtn=document.getElementById('start'),playBtn=document.getElementById('play'),backBtn=document.getElementById('back');
+let pv=false,pt=false,pvl=false,rg=0,done=false,fresh=false,descL=null;
+try{done=localStorage.getItem('kris_done')==='1'}catch(e){}
+function saveDone(){try{localStorage.setItem('kris_done','1')}catch(e){}}
 const R=(o,a,b,w,h)=>{g.fillStyle=o;g.fillRect(a,b,w,h)};
 const S=(px,py,s,f)=>{g.save();g.translate(px,py);g.scale(s,s);f();g.restore()};
 const D=(px,py,s,fl,f)=>{g.save();if(fl){g.translate(px+12*s,py);g.scale(-s,s)}else{g.translate(px,py);g.scale(s,s)}f();g.restore()};
@@ -163,6 +168,7 @@ function drawVila(){
 }
 function goVila(){st='vila';K={};sfx('tap')}
 startBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ainit();goVila()});
+backBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ainit();sfx('tap');st='title';K={}});
 const panels=[
 {t:["Em uma vila bem longe da cidade, os moradores","viviam dias comuns: feiras e mercadinhos."],d:()=>{bg('#8fd3ff','#6bb04a');R('#ffe36b',270,14,20,20);for(let i=0;i<3;i++){const x=((T*4+i*120)%380)-40;R('#fff',x,24+i*14,34,8);R('#fff',x+6,20+i*14,20,6)}house(20,80,'#e9d3a8');house(250,78,'#d9b88f');stall(100,84);stall(170,88)}},
 {t:["Naquele dia, Kris, um homem corajoso e orgulhoso,","saiu com sua esposa, Eleonora, para a feira."],d:()=>{bg('#8fd3ff','#6bb04a');R('#ffe36b',270,14,20,20);for(let i=0;i<3;i++){const x=((T*4+i*120)%380)-40;R('#fff',x,24+i*14,34,8);R('#fff',x+6,20+i*14,20,6)}S(12,94,1.5,()=>stall(0,0));S(258,94,1.5,()=>stall(0,0));S(84,50,6,()=>kris());S(174,50,6,()=>wife())}},
@@ -178,7 +184,7 @@ let killed=0,hb=false,gt=0,pcd=0,pp=0,ph=0,fx=[];
 function resetGame(){
  p.x=40;p.y=110;p.hp=MAXHP;p.f=1;killed=0;hb=false;gt=0;pcd=0;pp=0;ph=0;fx=[];dk=null;msg='';msgT=0;tip=null;tipT=0;rg=0;
  E.forEach(e=>{e.x=e.ox;e.y=e.oy;e.hp=e.mhp;e.aggro=0;e.ecd=1;e.wind=0;e.ep=0;e.hit=0;e.dying=0;e.dead=0;e.ch=0;e.cht=0;e.cd=1;e.chcd=4;e.chhit=0;e.x0=0;e.chy=0})}
-function play(){done=false;resetGame();st='intro';pi=0;tp=0;lastTp=0;K={};sfx('tap')}
+function play(){fresh=false;resetGame();st='intro';pi=0;tp=0;lastTp=0;K={};sfx('tap')}
 playBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ainit();play()});
 const G=()=>hb||K.x||gt>0;
 const addFx=(t,x,y,col)=>fx.push({t,x,y,c:col,l:.9});
@@ -210,7 +216,7 @@ function act(){
  if(st==='intro'){const L=panels[pi].t.join('').length;if(tp<L){sfx('tap');tp=L;return}pi++;tp=0;if(pi===3)sfx('boom');else sfx('tap');if(pi>=panels.length){st='walk';tip=["Bandidos te seguem de perto! Use ATACAR e DEFENDER","(canto direito). Derrote todos os 5 p/ vencer."];tipT=5}}
  else if(st==='walk')attack();
  else if(st==='over'){sfx('tap');p.hp=MAXHP;p.x=Math.max(0,p.x-150);gt=0;pcd=0;hb=false;if(dk&&dk.boss&&!dk.dead)dk.hp=dk.mhp;dk=null;E.forEach(e=>{if(!e.dead){e.aggro=0;e.wind=0;e.ecd=1;e.ep=0;e.x=e.ox;e.y=e.oy;e.ch=0;e.chcd=4}});st='walk'}
- else if(st==='end'){done=true;st='vila';K={};sfx('tap')}
+ else if(st==='end'){fresh=true;st='vila';K={};sfx('tap')}
 }
 function box(lines){R('#fff',4,130,312,48);R('#000',6,132,308,44);g.font='bold 9px monospace';g.fillStyle='#fff';g.textBaseline='top';let n=Math.floor(tp),y=140;for(const l of lines){g.fillText(l.slice(0,Math.max(0,n)),12,y);n-=l.length;y+=13}
  if(Math.floor(T*2)%2&&tp>=lines.join('').length)g.fillText('▼',302,164)}
@@ -226,7 +232,7 @@ function walk(dt){
  for(const e of E){
   if(e.dead)continue;
   e.ep=Math.max(0,e.ep-dt);e.hit=Math.max(0,e.hit-dt);
-  if(e.dying){e.dying-=dt;if(e.dying<=0){e.dead=1;killed++;if(killed>=E.length){st='end';tp=0;sfx('win');return}if(e.boss){msg='Ainda restam bandidos! Derrote todos.';msgT=4}}continue}
+  if(e.dying){e.dying-=dt;if(e.dying<=0){e.dead=1;killed++;if(killed>=E.length){done=true;saveDone();st='end';tp=0;sfx('win');return}if(e.boss){msg='Ainda restam bandidos! Derrote todos.';msgT=4}}continue}
   const dcx=cen(e)-(p.x+6),dyf=feet(e)-(p.y+18),ax=Math.abs(dcx),ay=Math.abs(dyf);
   if(!e.aggro){e.y=e.oy+Math.sin(T*2+e.x)*10;if(ax<110&&ay<90){e.aggro=1;sfx('alert')}continue}
   if(e.boss){
@@ -284,7 +290,7 @@ function drawEnd(){R('#ffd9a0',0,0,320,110);R('#6bb04a',0,110,320,70);R('#ffe36b
  tp+=1.6;box(endT)}
 let last=performance.now();
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
- setMus(st==='title'?'title':st==='vila'?(done?'end':'title'):st==='intro'?'intro':st==='walk'?(E.some(e=>e.aggro&&!e.dead&&!e.dying)?'fight':'walk'):st==='end'?'end':null);
+ setMus(st==='title'?'title':st==='vila'?(fresh?'end':'title'):st==='intro'?'intro':st==='walk'?(E.some(e=>e.aggro&&!e.dead&&!e.dying)?'fight':'walk'):st==='end'?'end':null);
  let fv=0;
  if(st==='intro'&&(pi===2||pi===3))fv=pi===3?.5:.4;
  else if(st==='walk'||st==='over')fv=Math.max(0,1-Math.abs(p.x+6-70)/320)*.45;
@@ -292,7 +298,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;T+=dt;
  if(AC&&fgn){fgn.gain.setTargetAtTime(muted?0:fv,AC.currentTime,.2);if(!muted&&fv>0&&Math.random()<dt*10)nz(AC.currentTime,.02+Math.random()*.04,fv*1.2*(.5+Math.random()),2000+Math.random()*3000)}
  const v=st==='walk',vt=st==='title',vv=st==='vila';
  if(vt!==pt){pt=vt;startBtn.style.visibility=vt?'visible':'hidden'}
- if(vv!==pvl){pvl=vv;playBtn.style.visibility=vv?'visible':'hidden'}
+ if(vv!==pvl){pvl=vv;playBtn.style.visibility=vv?'visible':'hidden';backBtn.style.visibility=vv?'visible':'hidden';mute.style.top=vv?'calc(13% + 46px)':''}
  if(v!==pv){pv=v;dpad.style.visibility=bat.style.visibility=v?'visible':'hidden';if(!v){K={};hb=false}}
  if(v)atk.style.opacity=(pcd>0||G())?.4:.9;
  if(st==='title'){updTitle(dt);drawTitle()}
