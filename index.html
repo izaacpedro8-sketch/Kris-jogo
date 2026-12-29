@@ -20,7 +20,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;background
 #mute{position:absolute;left:2%;top:13%;width:34px;height:34px;border-radius:50%;background:#1c2a7a;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:.6;touch-action:none}
 #back{position:absolute;left:2%;top:13%;width:34px;height:34px;border-radius:8px;background:#1c2a7a;border:2px solid #fff;color:#fff;font-weight:bold;font-size:22px;display:flex;align-items:center;justify-content:center;opacity:.9;touch-action:none;visibility:hidden}
 #back:active{background:#3b5bdb}
-#pause{position:absolute;left:2%;top:13%;width:34px;height:34px;border-radius:8px;background:#1c2a7a;border:2px solid #fff;color:#fff;font-weight:bold;font-size:13px;letter-spacing:-2px;display:flex;align-items:center;justify-content:center;opacity:.9;touch-action:none;visibility:hidden}
+#pause{position:absolute;left:2%;top:13%;width:34px;height:34px;border-radius:8px;background:#1c2a7a;border:2px solid #fff;display:flex;align-items:center;justify-content:center;gap:5px;opacity:.9;touch-action:none;visibility:hidden}
+#pause i{display:block;width:5px;height:16px;background:#fff;border-radius:1px}
 #pause:active{background:#3b5bdb}
 #pm{position:absolute;left:50%;top:38%;transform:translateX(-50%);display:flex;flex-direction:column;gap:calc(var(--w)*.025);visibility:hidden}
 #pm b{width:calc(var(--w)*.3);height:calc(var(--w)*.09);background:#1c2a7a;border:2px solid #fff;border-radius:8px;color:#fff;font-weight:bold;font-size:calc(var(--w)*.032);display:flex;align-items:center;justify-content:center;touch-action:none}
@@ -37,7 +38,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;background
 <canvas id="c" width="320" height="180"></canvas>
 <b id="mute">🔊</b>
 <b id="back">←</b>
-<b id="pause">❚❚</b>
+<b id="pause"><i></i><i></i></b>
 <b id="start">HISTÓRIA</b>
 <b id="play">JOGAR</b>
 <b id="arL" class="ar">◀</b>
