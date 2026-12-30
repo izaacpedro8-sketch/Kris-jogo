@@ -250,7 +250,7 @@ const panels=[
 {t:["Naquele dia, Kris, um homem corajoso e orgulhoso,","saiu com sua esposa, Eleonora, para a feira."],d:()=>{bg('#8fd3ff','#6bb04a');R('#ffe36b',270,14,20,20);clouds();feira(12);feira(262);S(84,50,6,()=>kris());S(174,50,6,()=>wife())}},
 {t:["Então um bando de criminosos sanguinários invadiu","a vila: destruíram tudo, tocaram fogo nas casas."],d:()=>{bg('#5a1010','#2a1010');house(20,HY,'#4a3a3a',1);house(120,HY,'#4a3a3a',1);house(250,HY,'#4a3a3a',1);S(80,100,3,()=>bandit());S(200,104,3,()=>bandit());R('rgba(255,120,0,.15)',0,0,320,130)}},
 {t:["Roubaram tudo e sequestraram Eleonora,","a esposa de Kris...","KRIS: “NÃOOO!!”"],d:()=>{bg('#3a0a18','#1a0810');S(20,60,6,()=>kris(1));S(190,50,6,()=>bandit(0,'#8a1020'));S(150,20,4,()=>wife(2));fl(0,120,50)}},
-{t:["Em busca de vingança, Kris jurou segui-los em silêncio","e derrotar todos no caminho. Ele salvaria Eleonora."],d:()=>{R('#0a0a1e',0,0,320,130);fl(0,130,53);S(110,10,7,()=>kris());R('#6cf',138,52,6,3);R('#6cf',159,52,6,3);R('#6cf',139,58,4,3);R('#6cf',160,58,4,3)}}
+{t:["Em busca de vingança, Kris jurou segui-los em silêncio","e derrotar todos no caminho. Ele salvaria Eleonora."],d:()=>{R('#0a0a1e',0,0,320,130);fl(0,130,53);S(110,10,7,()=>kris());R('#6cf',138,52,6,3);R('#6cf',159,52,6,3);R('#6cf',139,55,4,6);R('#6cf',160,55,4,6)}}
 ];
 // ===== FASES =====
 const MAXHP=100,p={x:40,y:110,hp:MAXHP,f:1};
@@ -279,14 +279,14 @@ function finishLevel(){sfx('win');
  if(lv===1)startTalk([{n:'Kris',t:'Esse cara deu trabalho pra caramba, mas agora, eu preciso seguir a minha jornada.'}],null,()=>completeLevel(1));
  else startTalk([{n:null,t:'Kris derrotou todos os inimigos e O Caçador caiu. A jornada continua...'}],null,()=>completeLevel(2))}
 const G=()=>hb||K.x||gt>0;
-const addFx=(t,x,y,col)=>fx.push({t,x,y,c:col,l:.9});
+const addFx=(t,x,y,col,z)=>fx.push({t,x,y,c:col,l:.9,z});
 const sc=e=>e.boss?1.6:1,cen=e=>e.x+6*sc(e),feet=e=>e.y+18*sc(e);
 function attack(){
  if(st!=='walk'||pcd>0||G()||paused)return;tip=null;
  let best=null,bd=1e9;
  for(const e of E){if(e.dead||e.dying)continue;const dx=Math.abs(cen(e)-(p.x+6)),dy=Math.abs(feet(e)-(p.y+18));if(dx<30&&dy<16&&dx<bd){bd=dx;best=e}}
  pcd=1;pp=.25;
- if(best){sfx('punch');p.f=cen(best)<p.x+6?-1:1;best.hit=.25;best.hp-=10;addFx('-10',cen(best)-6,best.y-8,'#fd3');if(best.hp<=0){best.dying=.6;sfx('die')}}
+ if(best){const cr=Math.random()<.1,dm=cr?20:10;sfx('punch');p.f=cen(best)<p.x+6?-1:1;best.hit=.25;best.hp-=dm;addFx(cr?'-20!':'-10',cen(best)-6,best.y-8,cr?'#ff7a1a':'#fd3',cr?13:9);if(best.hp<=0){best.dying=.6;sfx('die')}}
  else sfx('whoosh');
 }
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(k==='z'||k==='enter'||k===' ')act();if(k.startsWith('arrow'))e.preventDefault()});
@@ -408,7 +408,7 @@ function drawWalk(){
  const mv=K.arrowleft||K.arrowright||K.arrowup||K.arrowdown||K.a||K.d||K.w||K.s;
  L.push([p.y+18,()=>{if(ph>0&&Math.floor(T*30)%2)return;D(p.x-cx,p.y,1,p.f<0,()=>kris(mv?Math.floor(T*8)%2:0,pp>0?1:G()?2:0))}]);
  L.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
- g.textBaseline='top';fx.forEach(f=>{g.font='bold 9px monospace';g.fillStyle=f.c;g.fillText(f.t,f.x-cx,f.y)});
+ g.textBaseline='top';fx.forEach(f=>{g.font='bold '+(f.z||9)+'px monospace';g.fillStyle=f.c;g.fillText(f.t,f.x-cx,f.y)});
  R('#000',4,4,70,10);R('#400',6,6,66,6);R('#fd3',6,6,66*p.hp/MAXHP,6);
  g.font='bold 8px monospace';g.fillStyle='#fff';g.fillText('FASE '+lv+'  HP '+Math.ceil(p.hp),80,5);
  R('#000',220,6,94,6);R('#6cf',221,7,92*p.x/W,4);
